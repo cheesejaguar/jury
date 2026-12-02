@@ -102,3 +102,7 @@ ENV/
 
 #pickles
 .pickle
+
+# Local credentials
+/key.json
+/key.pickle
