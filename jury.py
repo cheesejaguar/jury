@@ -3,7 +3,7 @@ import re
 from bs4 import BeautifulSoup
 from datetime import datetime
 import twitter
-import cPickle as pickle
+import json
 import time
 
 def crawl():
@@ -87,9 +87,21 @@ class juryGroup:
         else:
             return 'Groups ' + str(self.groupRange[0]) + ' to ' + str(self.groupRange[1]) + ' please check again after ' + self.datetime.strftime('%I:%M%p') + ' on ' + self.datetime.strftime('%A, %B %d')
 
-#Load twitter keys, this file is NOT in github
-with open('key.pickle', 'rb') as fp:
-    keys = pickle.load(fp)
+def load_keys(path='key.json'):
+    with open(path, 'rb') as source:
+        raw = source.read(65537)
+    if len(raw) > 65536:
+        raise ValueError('Credential file exceeds the size limit')
+    keys = json.loads(raw.decode('utf-8'))
+    required = ('consumer_key', 'consumer_secret', 'access_token', 'access_token_secret')
+    if not isinstance(keys, dict) or any(
+        not isinstance(keys.get(name), type(u'')) or not keys[name] for name in required
+    ):
+        raise ValueError('Credential file requires all four nonempty key fields')
+    return keys
+
+
+keys = load_keys()
 
 #Initialize twitter API access
 api = twitter.Api(consumer_key=keys['consumer_key'],
